@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Utwórz konto{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('register') }}"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3"/></svg></span><span>zwrotnik<span class="brand-period">.</span></span></a>
+  <div class="auth-kicker">ZACZNIJ SPOKOJNIEJ KUPOWAĆ</div>
+  <h1>Załóż konto.</h1>
+  <p class="auth-intro">Zapisuj zakupy raz. My przypomnimy Ci o ważnych terminach.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field"><span>Jak mamy się do Ciebie zwracać?</span><input name="display_name" autocomplete="name" required maxlength="60" placeholder="Twoje imię" value="{{ request.form.get('display_name', '') }}"></label>
+    <label class="field"><span>Login</span><input name="username" autocomplete="username" required minlength="3" maxlength="32" placeholder="np. ania.kowalska" value="{{ request.form.get('username', '') }}"><small>3–32 znaki: litery, cyfry, kropki, myślniki lub podkreślenia.</small></label>
+    <label class="field"><span>Hasło</span><input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="Minimum 10 znaków"></label>
+    <label class="field"><span>Powtórz hasło</span><input name="confirm_password" type="password" autocomplete="new-password" required placeholder="Wpisz hasło ponownie"></label>
+    <button class="button button-primary button-wide" type="submit">Utwórz konto <span aria-hidden="true">→</span></button>
+  </form>
+  <p class="auth-switch">Masz już konto? <a href="{{ url_for('login') }}">Zaloguj się</a></p>
+  <div class="auth-note"><span>✳</span> Hasło przechowujemy w postaci bezpiecznego skrótu.</div>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Pulpit{% endblock %}
+{% block content %}
+<div class="page-wrap dashboard-page">
+  <div class="page-heading dashboard-heading">
+    <div><div class="eyebrow">{{ today|date_pl }}</div><h1>Cześć, {{ current_user.display_name }} <span class="wave">✳</span></h1><p>Masz wszystko pod kontrolą. Zobacz, co warto dopilnować.</p></div>
+    <a class="button button-primary" href="{{ url_for('new_purchase') }}"><span class="plus">＋</span> Dodaj zakup</a>
+  </div>
+
+  <section class="stats-grid" aria-label="Podsumowanie zakupów">
+    <article class="stat-card stat-card-lavender"><div class="stat-top"><span>Wszystkie zakupy</span><span class="stat-icon">▤</span></div><strong>{{ total }}</strong><small>zapisanych produktów</small></article>
+    <article class="stat-card stat-card-peach"><div class="stat-top"><span>Do dopilnowania</span><span class="stat-icon">◷</span></div><strong>{{ due_30 }}</strong><small>terminy w ciągu 30 dni</small></article>
+    <article class="stat-card stat-card-mint"><div class="stat-top"><span>Paragony pod ręką</span><span class="stat-icon">▧</span></div><strong>{{ receipt_count }}</strong><small>zdjęć zapisanych w aplikacji</small></article>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel upcoming-panel">
+      <div class="section-heading"><div><div class="eyebrow">NAJBLIŻSZE 30 DNI</div><h2>Terminy do dopilnowania</h2></div><a class="text-link" href="{{ url_for('purchases') }}">Wszystkie zakupy <span>→</span></a></div>
+      {% if upcoming %}
+      <div class="deadline-list">
+        {% for item in upcoming %}
+        <a class="deadline-row" href="{{ url_for('purchase_detail', purchase_id=item.purchase.id) }}">
+          <span class="deadline-date"><strong>{{ item.date[8:10] }}</strong><small>{{ item.date[5:7] }}.{{ item.date[:4] }}</small></span>
+          <span class="deadline-copy"><strong>{{ item.purchase.title }}</strong><small>{{ item.label }} · {{ item.purchase.store }}</small></span>
+          <span class="deadline-count {% if item.days_left <= 3 %}urgent{% endif %}">{% if item.days_left == 0 %}Dzisiaj{% elif item.days_left == 1 %}Jutro{% else %}za {{ item.days_left }} dni{% endif %}<span>→</span></span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-inline"><span class="empty-illustration">◷</span><div><strong>Tu pojawią się nadchodzące terminy</strong><p>Dodaj zakup, a Zwrotnik przypomni Ci o ważnych datach.</p></div></div>
+      {% endif %}
+    </section>
+
+    <aside class="tip-card"><div class="tip-orbit">✳</div><div class="eyebrow">DOBRZE WIEDZIEĆ</div><h2>Paragon zawsze pod ręką.</h2><p>Dodaj zdjęcie dowodu zakupu. Gdy coś się wydarzy, znajdziesz go razem ze wszystkimi terminami.</p><a class="tip-link" href="{{ url_for('new_purchase') }}">Zapisz pierwszy paragon <span>→</span></a></aside>
+  </div>
+
+  <section class="panel recent-panel">
+    <div class="section-heading"><div><div class="eyebrow">TWOJA KOLEKCJA</div><h2>Ostatnie zakupy</h2></div><a class="text-link" href="{{ url_for('purchases') }}">Zobacz wszystkie <span>→</span></a></div>
+    {% if purchases %}
+    <div class="purchase-table-wrap"><table class="purchase-table"><thead><tr><th>Produkt</th><th>Sklep</th><th>Data zakupu</th><th>Najbliższy termin</th><th>Wartość</th><th></th></tr></thead><tbody>
+      {% for purchase in purchases %}<tr><td><a class="product-cell" href="{{ url_for('purchase_detail', purchase_id=purchase.id) }}"><span class="product-icon product-{{ purchase.category }}">{% if purchase.category == 'elektronika' %}⌁{% elif purchase.category == 'dom' %}⌂{% elif purchase.category == 'ubrania' %}◇{% else %}○{% endif %}</span><span><strong>{{ purchase.title }}</strong><small>{{ category_names.get(purchase.category, 'Inne') }}</small></span></a></td><td>{{ purchase.store }}</td><td>{{ purchase.purchase_date|date_pl }}</td><td>{% if purchase.next_deadline %}<span class="table-deadline {% if purchase.next_deadline.days_left <= 3 %}urgent{% endif %}">{{ purchase.next_deadline.label }} · {% if purchase.next_deadline.days_left == 0 %}dziś{% elif purchase.next_deadline.days_left == 1 %}jutro{% else %}{{ purchase.next_deadline.days_left }} dni{% endif %}</span>{% else %}<span class="muted">—</span>{% endif %}</td><td class="money-cell">{{ money(purchase.price_cents) }}</td><td><a class="row-arrow" href="{{ url_for('purchase_detail', purchase_id=purchase.id) }}" aria-label="Zobacz zakup">→</a></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <div class="empty-state"><div class="empty-art"><span>▤</span><i>＋</i></div><h3>Twoje zakupy czekają na zapisanie</h3><p>Dodaj pierwszy produkt, a wszystkie jego terminy i dokumenty będą w jednym miejscu.</p><a class="button button-primary" href="{{ url_for('new_purchase') }}">Dodaj pierwszy zakup <span>→</span></a></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

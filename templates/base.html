@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ef">
+  <title>{% block title %}Zwrotnik{% endblock %} · Zwrotnik</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body class="{% if current_user %}app-shell{% else %}auth-shell{% endif %}">
+  {% if current_user %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}" aria-label="Zwrotnik — pulpit">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3"/></svg></span>
+      <span>zwrotnik<span class="brand-period">.</span></span>
+    </a>
+    <div class="sidebar-label">MENU</div>
+    <nav class="side-nav" aria-label="Główna nawigacja">
+      <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">◫</span> Pulpit</a>
+      <a class="nav-link {% if request.endpoint in ['purchases', 'new_purchase', 'purchase_detail', 'edit_purchase'] %}active{% endif %}" href="{{ url_for('purchases') }}"><span class="nav-icon">▤</span> Moje zakupy</a>
+      <a class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}"><span class="nav-icon">○</span> Mój profil</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="privacy-card"><span class="privacy-icon">✳</span><div><strong>Twoje dane są u Ciebie</strong><p>Zakupy i zdjęcia są przechowywane w prywatnej bazie.</p></div></div>
+      <div class="sidebar-user">
+        {% if current_user.avatar_id %}<img class="avatar" src="{{ url_for('profile_avatar') }}" alt="Zdjęcie profilowe">
+        {% else %}<span class="avatar avatar-fallback">{{ current_user.display_name[:1]|upper }}</span>{% endif %}
+        <div class="user-meta"><strong>{{ current_user.display_name }}</strong><span>@{{ current_user.username }}</span></div>
+        <form action="{{ url_for('logout') }}" method="post" title="Wyloguj"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button" type="submit" aria-label="Wyloguj">↗</button></form>
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+
+  <main class="main-area {% if not current_user %}auth-main{% endif %}">
+    {% if current_user %}<header class="mobile-header"><a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3"/></svg></span><span>zwrotnik<span class="brand-period">.</span></span></a><a href="{{ url_for('profile') }}" class="mobile-user">{% if current_user.avatar_id %}<img class="avatar" src="{{ url_for('profile_avatar') }}" alt="">{% else %}<span class="avatar avatar-fallback">{{ current_user.display_name[:1]|upper }}</span>{% endif %}</a></header>{% endif %}
+    <div class="flash-stack" aria-live="polite">
+      {% for category, message in get_flashed_messages(with_categories=true) %}<div class="flash flash-{{ category }}"><span>{{ message }}</span><button type="button" class="flash-close" aria-label="Zamknij">×</button></div>{% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+    {% if current_user %}<footer class="app-footer"><span>Zwrotnik · Twój spokój po zakupie</span><span>Prototyp MVP</span></footer>{% endif %}
+  </main>
+</body>
+</html>

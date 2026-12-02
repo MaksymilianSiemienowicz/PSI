@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Nie znaleziono{% endblock %}
+{% block content %}
+<div class="page-wrap not-found"><div class="empty-art"><span>⌕</span></div><div class="eyebrow">404 · NIE ZNALEZIONO</div><h1>Nie ma tu tego zakupu.</h1><p>Może został usunięty albo link jest nieaktualny.</p><a class="button button-primary" href="{{ url_for('dashboard') if current_user else url_for('login') }}">Wróć do aplikacji <span>→</span></a></div>
+{% endblock %}

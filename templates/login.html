@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Logowanie{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('login') }}"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 19.2 12.8 29 16l-9.8 3.2L16 29l-3.2-9.8L3 16l9.8-3.2L16 3Z"/><circle cx="16" cy="16" r="3"/></svg></span><span>zwrotnik<span class="brand-period">.</span></span></a>
+  <div class="auth-kicker">DOBRZE CIĘ WIDZIEĆ</div>
+  <h1>Witaj z powrotem.</h1>
+  <p class="auth-intro">Zaloguj się i sprawdź, które terminy zbliżają się do końca.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field"><span>Login</span><input name="username" autocomplete="username" required autofocus placeholder="np. ania.kowalska" value="{{ request.form.get('username', '') }}"></label>
+    <label class="field"><span>Hasło</span><input name="password" type="password" autocomplete="current-password" required placeholder="Twoje hasło"></label>
+    <button class="button button-primary button-wide" type="submit">Zaloguj się <span aria-hidden="true">→</span></button>
+  </form>
+  <p class="auth-switch">Nie masz konta? <a href="{{ url_for('register') }}">Utwórz konto</a></p>
+  <div class="auth-note"><span>✳</span> Twoje zakupy i dokumenty są prywatne.</div>
+</section>
+{% endblock %}

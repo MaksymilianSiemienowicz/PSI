@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Mój profil{% endblock %}
+{% block content %}
+<div class="page-wrap narrow-page">
+  <div class="page-heading"><div><div class="eyebrow">USTAWIENIA KONTA</div><h1>Mój profil</h1><p>Zarządzaj swoimi danymi i zdjęciem profilowym.</p></div></div>
+  <form class="panel profile-form" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="profile-preview">
+      {% if current_user.avatar_id %}<img class="profile-avatar" src="{{ url_for('profile_avatar') }}" alt="Zdjęcie profilowe">{% else %}<span class="profile-avatar avatar-fallback">{{ current_user.display_name[:1]|upper }}</span>{% endif %}
+      <label class="button button-secondary file-button" for="avatar">Zmień zdjęcie<input id="avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label><span class="selected-file" data-file-name>JPG, PNG lub WebP · maks. 5 MB</span>
+    </div>
+    <label class="field"><span>Imię lub nazwa</span><input name="display_name" required maxlength="60" value="{{ current_user.display_name }}"></label>
+    <label class="field"><span>Login</span><input value="{{ current_user.username }}" disabled><small>Loginu nie można zmienić w tym prototypie.</small></label>
+    <div class="form-divider"><span>Zmiana hasła</span><small>Zostaw puste, jeśli nie chcesz zmieniać hasła.</small></div>
+    <label class="field"><span>Obecne hasło</span><input type="password" name="current_password" autocomplete="current-password" placeholder="Wymagane do zmiany hasła"></label>
+    <label class="field"><span>Nowe hasło</span><input type="password" name="new_password" autocomplete="new-password" minlength="10" placeholder="Minimum 10 znaków"></label>
+    <div class="form-actions"><button class="button button-primary" type="submit">Zapisz profil <span>→</span></button></div>
+  </form>
+  <div class="security-note"><span>✳</span><p>Hasło jest zapisywane jako bezpieczny hash. Zdjęcie profilu trafia do MongoDB, razem z danymi konta.</p></div>
+</div>
+{% endblock %}

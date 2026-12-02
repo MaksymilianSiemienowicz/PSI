@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'new' %}Dodaj zakup{% else %}Edytuj zakup{% endif %}{% endblock %}
+{% block content %}
+<div class="page-wrap narrow-page">
+  <a class="back-link" href="{% if mode == 'edit' %}{{ url_for('purchase_detail', purchase_id=saved_purchase._id|string) }}{% else %}{{ url_for('purchases') }}{% endif %}">← Wróć do {% if mode == 'edit' %}produktu{% else %}zakupów{% endif %}</a>
+  <div class="page-heading form-heading"><div><div class="eyebrow">{% if mode == 'new' %}ZAPISZ I ZAPOMNIJ{% else %}AKTUALIZACJA ZAKUPU{% endif %}</div><h1>{% if mode == 'new' %}Dodaj zakup{% else %}Edytuj produkt{% endif %}</h1><p>Resztą terminów zajmie się Zwrotnik.</p></div></div>
+  <form class="panel purchase-form" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <section class="form-section"><div class="form-section-heading"><span class="form-step">01</span><div><h2>Co kupiłeś?</h2><p>Podstawowe informacje o produkcie.</p></div></div><div class="form-grid">
+      <label class="field field-span"><span>Nazwa produktu <b>*</b></span><input name="title" required maxlength="100" placeholder="np. Bezprzewodowe słuchawki" value="{{ purchase.get('title', '') }}"></label>
+      <label class="field"><span>Sklep <b>*</b></span><input name="store" required maxlength="100" placeholder="np. Media Expert" value="{{ purchase.get('store', '') }}"></label>
+      <label class="field"><span>Kategoria</span><select name="category">{% for key, label in category_names.items() %}<option value="{{ key }}" {% if purchase.get('category', 'inne') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label class="field"><span>Data zakupu <b>*</b></span><input type="date" name="purchase_date" required max="{{ today }}" value="{{ purchase.get('purchase_date', today) }}"></label>
+      <label class="field"><span>Cena <b>*</b></span><div class="input-suffix"><input type="number" name="price" required min="0" max="1000000" step="0.01" placeholder="0,00" value="{{ purchase.get('price', ('%.2f'|format((purchase.get('price_cents', 0) or 0) / 100))) }}"><span>zł</span></div></label>
+    </div></section>
+    <section class="form-section"><div class="form-section-heading"><span class="form-step">02</span><div><h2>Terminy ochrony</h2><p>Ustawimy je na osi czasu tego zakupu.</p></div></div><div class="form-grid">
+      <label class="field"><span>Zwrot <i>dni od zakupu</i></span><div class="input-suffix"><input type="number" name="return_days" min="0" max="365" value="{{ purchase.get('return_days', 14) }}"><span>dni</span></div><small>Domyślnie 14 dni. Możesz zmienić według zasad sklepu.</small></label>
+      <div class="field"><span>Rękojmia</span><div class="readonly-field"><span class="readonly-icon">◷</span><span>24 miesiące od zakupu</span><small>Wyliczymy termin automatycznie.</small></div></div>
+      <label class="field"><span>Gwarancja producenta <i>opcjonalnie</i></span><input type="date" name="warranty_deadline" value="{{ purchase.get('warranty_deadline') or '' }}"><small>Wpisz datę końca gwarancji z dokumentu.</small></label>
+      <label class="field"><span>Ubezpieczenie <i>opcjonalnie</i></span><input type="date" name="insurance_deadline" value="{{ purchase.get('insurance_deadline') or '' }}"><small>Wpisz datę końca ochrony ubezpieczeniowej.</small></label>
+    </div></section>
+    <section class="form-section"><div class="form-section-heading"><span class="form-step">03</span><div><h2>Paragon i notatka</h2><p>Dokument będzie dostępny razem z produktem.</p></div></div>
+      <label class="upload-box" for="receipt"><span class="upload-icon">▧</span><span class="upload-copy"><strong>{% if mode == 'edit' and saved_purchase.receipt_id %}Dodaj nowe zdjęcie paragonu{% else %}Dodaj zdjęcie paragonu{% endif %}</strong><small>JPG, PNG lub WebP · maksymalnie 5 MB{% if mode == 'edit' and saved_purchase.receipt_id %} · obecny paragon zostanie zastąpiony{% endif %}</small><span class="selected-file" data-file-name>Wybierz zdjęcie</span></span><input id="receipt" type="file" name="receipt" accept="image/jpeg,image/png,image/webp"></label>
+      <label class="field note-field"><span>Notatka <i>opcjonalnie</i></span><textarea name="note" rows="3" maxlength="1500" placeholder="Numer modelu, szczegóły polisy, dodatkowe informacje…">{{ purchase.get('note', '') }}</textarea></label>
+    </section>
+    <div class="form-actions"><a class="button button-quiet" href="{% if mode == 'edit' %}{{ url_for('purchase_detail', purchase_id=saved_purchase._id|string) }}{% else %}{{ url_for('purchases') }}{% endif %}">Anuluj</a><button class="button button-primary" type="submit">{% if mode == 'new' %}Zapisz zakup{% else %}Zapisz zmiany{% endif %} <span>→</span></button></div>
+  </form>
+</div>
+{% endblock %}
